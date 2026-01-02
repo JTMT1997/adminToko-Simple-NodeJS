@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Admin Toko</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="container mt-5">
+    <h2 class="mb-4">Sistem Inventori & Pembelian</h2>
+
+    <div class="row">
+        <div class="col-md-4">
+            <div class="card p-3 shadow-sm">
+                <h5>Input Pembelian</h5>
+                <form action="/buy" method="POST">
+                    <select name="product_id" class="form-select mb-2">
+                        <% products.forEach(p => { %>
+                            <option value="<%= p.id %>"><%= p.name %> (Stok: <%= p.quantity %>)</option>
+                        <% }) %>
+                    </select>
+                    <input type="number" name="qty" placeholder="Jumlah" class="form-control mb-2" required>
+                    <button class="btn btn-primary w-100">Simpan Transaksi</button>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-md-8">
+            <h5>Daftar Produk & Stok</h5>
+            <table class="table table-bordered">
+                <thead>
+                    <tr>
+                        <th>Nama</th>
+                        <th>Harga</th>
+                        <th>Stok Tersedia</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <% products.forEach(p => { %>
+                    <tr>
+                        <td><%= p.name %></td>
+                        <td>Rp <%= p.price %></td>
+                        <td><%= p.quantity %></td>
+                    </tr>
+                    <% }) %>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <hr class="my-5">
+
+    <h4>Riwayat Pembelian</h4>
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Produk</th>
+                <th>Qty</th>
+                <th>Status</th>
+                <th>Aksi</th>
+            </tr>
+        </thead>
+        <tbody>
+            <% purchases.forEach(pur => { %>
+            <tr>
+                <td>#<%= pur.id %></td>
+                <td><%= pur.name %></td>
+                <td><%= pur.qty %></td>
+                <td><span class="badge <%= pur.status === 'CANCELLED' ? 'bg-danger' : 'bg-success' %>"><%= pur.status %></span></td>
+                <td>
+                    <% if(pur.status === 'COMPLETED') { %>
+                        <form action="/cancel" method="POST" style="display:inline;">
+                            <input type="hidden" name="purchase_id" value="<%= pur.id %>">
+                            <input type="hidden" name="product_id" value="<%= pur.product_id %>">
+                            <input type="hidden" name="qty" value="<%= pur.qty %>">
+                            <button class="btn btn-sm btn-outline-danger">Cancel</button>
+                        </form>
+                    <% } %>
+                </td>
+                <td>
+                    <form action="/delete-purchase" method="POST" style="display:inline;">
+                        <input type="hidden" name="purchase_id" value="<%= pur.id %>">
+                        <button type="submit" onclick="return confirm('Yakin ingin menghapus?')">Hapus</button>
+                    </form>
+                </td>
+            </tr>
+            <% }) %>
+        </tbody>
+    </table>
+</body>
+</html>
